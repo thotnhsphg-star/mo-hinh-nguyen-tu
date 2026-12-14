@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mô hình mô phỏng nguyên tử - KHTN 7</title>
+<style>
+:root{--ink:#183153;--muted:#61738d;--blue:#2563eb;--cyan:#06b6d4;--orange:#f97316;--red:#ef4444;--bg:#eef5ff}
+*{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:linear-gradient(135deg,#eaf3ff,#f7fbff 55%,#e8f8fb);min-height:100vh}
+header{text-align:center;padding:26px 16px 18px}header .tag{display:inline-block;background:#dbeafe;color:#1d4ed8;border-radius:30px;padding:7px 14px;font-size:13px;font-weight:700;letter-spacing:.3px}h1{font-size:clamp(24px,4vw,36px);margin:13px 0 7px}header p{margin:0;color:var(--muted);font-size:15px}
+main{max-width:1100px;margin:0 auto;padding:10px 18px 30px}.selector{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px 0 20px}.atom-btn{border:2px solid #d6e3f5;background:#fff;color:var(--ink);border-radius:14px;padding:12px 22px;min-width:125px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px #1831530d;transition:.2s}.atom-btn:hover{transform:translateY(-2px);border-color:#93c5fd}.atom-btn.active{background:#2563eb;color:#fff;border-color:#2563eb;box-shadow:0 7px 18px #2563eb35}.atom-btn small{display:block;font-weight:400;font-size:12px;margin-top:3px;opacity:.85}
+.layout{display:grid;grid-template-columns:minmax(300px,1.35fr) minmax(260px,.8fr);gap:18px;align-items:stretch}.panel{background:#fff;border:1px solid #dce8f6;border-radius:22px;box-shadow:0 12px 35px #1e3a5f0c;padding:20px}.panel h2{font-size:19px;margin:0 0 12px}.visual-wrap{background:radial-gradient(circle at center,#f8fcff,#edf5ff);border-radius:18px;overflow:hidden;position:relative}.visual-wrap svg{width:100%;height:auto;display:block;max-height:540px}.shell{fill:none;stroke:#9db6d7;stroke-width:2.2;stroke-dasharray:5 5;opacity:.9}.shell-label{font-size:13px;fill:#64748b;font-weight:700}.electron{fill:#2563eb;stroke:#fff;stroke-width:2.5;filter:drop-shadow(0 2px 2px #1e40af55);opacity:0;animation:electronIn .45s ease-out forwards}.electron-label{font-size:10px;fill:#fff;font-weight:bold;text-anchor:middle;dominant-baseline:central;pointer-events:none;opacity:0;animation:electronIn .45s ease-out forwards}.proton{fill:#ef4444;stroke:#fff;stroke-width:1.5}.proton-mark{font-size:10px;fill:#fff;font-weight:bold;text-anchor:middle;dominant-baseline:central}.nucleus-halo{fill:#fee2e2;stroke:#fecaca;stroke-width:1.5}.nucleus-title{font-size:12px;fill:#991b1b;font-weight:700;text-anchor:middle}.atom-name{font-size:18px;font-weight:800;fill:#183153;text-anchor:middle}.atom-symbol{font-size:30px;font-weight:800;fill:#2563eb;text-anchor:middle}
+@keyframes electronIn{from{opacity:0;transform:scale(.25)}to{opacity:1;transform:scale(1)}}.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.fact{background:#f3f7fd;border-radius:13px;padding:12px}.fact span{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.fact strong{font-size:24px}.fact.protons strong{color:var(--red)}.fact.electrons strong{color:var(--blue)}.distribution{background:#eff6ff;border:1px solid #dbeafe;padding:13px 14px;border-radius:13px;margin-top:12px}.distribution .value{font-size:22px;color:#1d4ed8;font-weight:800;letter-spacing:2px;margin-top:5px}.explain{font-size:14px;line-height:1.55;color:#52647c;margin:12px 0 0}.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}.legend-item{display:flex;align-items:center;gap:7px;background:#f8fafc;border:1px solid #e5edf6;border-radius:30px;padding:7px 10px;font-size:13px}.dot{width:17px;height:17px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:11px;font-weight:bold}.dot.p{background:#ef4444}.dot.n{background:#94a3b8}.dot.e{background:#2563eb}.note{margin-top:16px;padding:12px 14px;border-left:4px solid #f59e0b;background:#fffbeb;border-radius:9px;color:#78520b;font-size:13px;line-height:1.5}.controls{display:flex;justify-content:center;gap:10px;margin-top:15px}.control-btn{border:0;border-radius:10px;padding:10px 15px;background:#e0ecff;color:#1d4ed8;font-weight:700;cursor:pointer}.control-btn:hover{background:#cfe1ff}.footer{text-align:center;color:#718096;font-size:12px;padding:18px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.panel{padding:15px}.atom-btn{min-width:calc(50% - 8px)}header{padding-top:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <span class="tag">KHOA HỌC TỰ NHIÊN 7 · BÀI 2</span>
+  <h1>KHÁM PHÁ CẤU TẠO NGUYÊN TỬ</h1>
+  <p>Chọn một nguyên tử để quan sát hạt nhân và sự phân bố electron trên các lớp vỏ.</p>
+</header>
+<main>
+  <nav class="selector" aria-label="Chọn nguyên tử">
+    <button class="atom-btn active" data-atom="carbon" aria-pressed="true">Carbon<small>C</small></button>
+    <button class="atom-btn" data-atom="nitrogen" aria-pressed="false">Nitrogen<small>N</small></button>
+    <button class="atom-btn" data-atom="oxygen" aria-pressed="false">Oxygen<small>O</small></button>
+    <button class="atom-btn" data-atom="chlorine" aria-pressed="false">Chlorine<small>Cl</small></button>
+  </nav>
+  <section class="layout">
+    <article class="panel">
+      <h2 id="visualHeading">Mô hình nguyên tử Carbon</h2>
+      <div class="visual-wrap">
+        <svg id="atomSvg" viewBox="0 0 520 500" role="img" aria-label="Mô hình nguyên tử với hạt nhân và các lớp electron">
+          <defs><radialGradient id="coreGlow"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fee2e2"/></radialGradient></defs>
+          <g id="shellLayer"></g><g id="nucleusLayer"></g><g id="electronLayer"></g>
+          <text x="260" y="28" class="atom-name" id="svgAtomName">CARBON</text>
+          <text x="260" y="52" class="atom-symbol" id="svgAtomSymbol">C</text>
+        </svg>
+      </div>
+      <div class="legend" aria-label="Chú giải các hạt">
+        <span class="legend-item"><i class="dot p">+</i> Proton (p)</span>
+        <span class="legend-item"><i class="dot n">n</i> Neutron (n)</span>
+        <span class="legend-item"><i class="dot e">−</i> Electron (e)</span>
+      </div>
+      <div class="note"><b>Lưu ý khoa học:</b> Số neutron phụ thuộc vào đồng vị của nguyên tố. Vì đề bài chưa xác định đồng vị nên mô hình không tự gán số neutron; các chấm đỏ trong hạt nhân chỉ biểu diễn proton.</div>
+    </article>
+    <aside class="panel">
+      <h2>Thông tin nguyên tử</h2>
+      <div class="facts">
+        <div class="fact protons"><span>Số proton</span><strong id="protonCount">6</strong></div>
+        <div class="fact electrons"><span>Số electron</span><strong id="electronCount">6</strong></div>
+        <div class="fact"><span>Số lớp electron</span><strong id="shellCount">2</strong></div>
+        <div class="fact"><span>Điện tích nguyên tử</span><strong id="charge">0</strong></div>
+      </div>
+      <div class="distribution"><span>Phân bố electron theo lớp</span><div class="value" id="distribution">2, 4</div></div>
+      <p class="explain" id="explanation">Nguyên tử Carbon có 6 proton trong hạt nhân và 6 electron chuyển động ở 2 lớp vỏ. Lớp thứ nhất có 2 electron, lớp thứ hai có 4 electron.</p>
+      <div class="controls"><button class="control-btn" id="replayBtn" type="button">↻ Xem lại hiệu ứng</button></div>
+    </aside>
+  </section>
+  <p class="footer">Mô hình minh họa cấu tạo nguyên tử · Các hạt và khoảng cách không biểu diễn theo đúng tỉ lệ kích thước thực.</p>
+</main>
+<script>
+const atoms={
+ carbon:{name:'Carbon',symbol:'C',protons:6,electrons:[2,4]},
+ nitrogen:{name:'Nitrogen',symbol:'N',protons:7,electrons:[2,5]},
+ oxygen:{name:'Oxygen',symbol:'O',protons:8,electrons:[2,6]},
+ chlorine:{name:'Chlorine',symbol:'Cl',protons:17,electrons:[2,8,7]}
+};
+const NS='http://www.w3.org/2000/svg';
+const cx=260,cy=275, radii=[78,137,196];
+let current='carbon';
+function svgEl(tag,attrs,parent){const el=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));parent.appendChild(el);return el;}
+function distribute(count,radius,startAngle=-Math.PI/2){return Array.from({length:count},(_,i)=>{const a=startAngle+2*Math.PI*i/count;return{x:cx+radius*Math.cos(a),y:cy+radius*Math.sin(a)};});}
+function render(key,animate=true){
+ const atom=atoms[key];current=key;
+ document.querySelectorAll('.atom-btn').forEach(b=>{const active=b.dataset.atom===key;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+ document.getElementById('visualHeading').textContent='Mô hình nguyên tử '+atom.name;
+ document.getElementById('svgAtomName').textContent=atom.name.toUpperCase();
+ document.getElementById('svgAtomSymbol').textContent=atom.symbol;
+ document.getElementById('protonCount').textContent=atom.protons;
+ document.getElementById('electronCount').textContent=atom.electrons.reduce((a,b)=>a+b,0);
+ document.getElementById('shellCount').textContent=atom.electrons.length;
+ document.getElementById('charge').textContent='0';
+ document.getElementById('distribution').textContent=atom.electrons.join(', ');
+ const shellText=atom.electrons.map((n,i)=>`lớp thứ ${i+1} có ${n} electron`).join('; ');
+ document.getElementById('explanation').textContent=`Nguyên tử ${atom.name} có ${atom.protons} proton trong hạt nhân và ${atom.electrons.reduce((a,b)=>a+b,0)} electron. Electron được phân bố trên ${atom.electrons.length} lớp: ${shellText}. Nguyên tử trung hòa về điện vì số proton bằng số electron.`;
+ const shells=document.getElementById('shellLayer'),nucleus=document.getElementById('nucleusLayer'),electrons=document.getElementById('electronLayer');
+ shells.replaceChildren();nucleus.replaceChildren();electrons.replaceChildren();
+ atom.electrons.forEach((n,i)=>{const r=radii[i];svgEl('circle',{cx,cy,r,class:'shell'},shells);const label=svgEl('text',{x:cx+r+5,y:cy-8,class:'shell-label'},shells);label.textContent=`Lớp ${i+1}`;});
+ // Hạt nhân chỉ biểu diễn các proton đã biết; không thêm neutron giả định.
+ const nr=atom.protons>10?47:Math.max(31,atom.protons*4.2);
+ svgEl('circle',{cx,cy,r:nr+8,class:'nucleus-halo'},nucleus);
+ const positions=[];
+ if(atom.protons<=8){
+   const ring=atom.protons<=6?22:25;
+   for(let i=0;i<atom.protons;i++){const a=-Math.PI/2+2*Math.PI*i/atom.protons;positions.push({x:cx+ring*Math.cos(a),y:cy+ring*Math.sin(a)});}
+ }else{
+   for(let i=0;i<atom.protons;i++){const ring=i<9?19:34;const idx=i<9?i:i-9;const count=i<9?9:atom.protons-9;const a=-Math.PI/2+2*Math.PI*idx/count;positions.push({x:cx+ring*Math.cos(a),y:cy+ring*Math.sin(a)});}
+ }
+ positions.forEach(p=>{svgEl('circle',{cx:p.x,cy:p.y,r:10,class:'proton'},nucleus);const t=svgEl('text',{x:p.x,y:p.y+0.5,class:'proton-mark'},nucleus);t.textContent='+';});
+ const title=svgEl('text',{x:cx,y:cy+nr+25,class:'nucleus-title'},nucleus);title.textContent=`Hạt nhân: ${atom.protons} p`;
+ let sequence=0;
+ atom.electrons.forEach((count,shellIndex)=>{
+   const coords=distribute(count,radii[shellIndex],-Math.PI/2);
+   coords.forEach((p)=>{const delay=animate?(shellIndex*0.55+sequence*0.12):0;const c=svgEl('circle',{cx:p.x,cy:p.y,r:13,class:'electron',style:`animation-delay:${delay}s`},electrons);const t=svgEl('text',{x:p.x,y:p.y+0.5,class:'electron-label',style:`animation-delay:${delay}s`},electrons);t.textContent='−';sequence++;});
+ });
+}
+document.querySelectorAll('.atom-btn').forEach(btn=>btn.addEventListener('click',()=>render(btn.dataset.atom,true)));
+document.getElementById('replayBtn').addEventListener('click',()=>render(current,true));
+render('carbon',true);
+</script>
+</body>
+</html>
